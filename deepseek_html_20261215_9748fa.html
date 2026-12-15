@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>زمان‌بندی مصاحبه سامانه‌ها</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *{ box-sizing: border-box; margin: 0; padding: 0; }
+
+  body{
+    font-family: 'Vazirmatn', Tahoma, sans-serif;
+    background: #f4f5f7;
+    color: #1e293b;
+    font-size: 14px;
+    line-height: 1.9;
+    padding: 18px 12px 40px;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap{ max-width: 1000px; margin: 0 auto; }
+
+  h1{
+    font-size: 18px;
+    font-weight: 800;
+    text-align: center;
+    color: #0f172a;
+    margin-bottom: 16px;
+  }
+
+  /* ---------- پیام بالای صفحه ---------- */
+  .alert{
+    background: #fff7ed;
+    border: 1px solid #fde0b8;
+    border-radius: 14px;
+    padding: 12px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #8a4b0a;
+    line-height: 2;
+    margin-bottom: 18px;
+    box-shadow: 0 2px 6px rgba(15,23,42,.04);
+  }
+  .alert b{ color: #7c2d12; }
+
+  /* ---------- شبکه کارت‌ها ---------- */
+  .cards{
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-bottom: 22px;
+  }
+  @media (min-width: 640px){ .cards{ grid-template-columns: repeat(3, 1fr); gap: 12px; } }
+  @media (min-width: 900px){ .cards{ grid-template-columns: repeat(4, 1fr); gap: 14px; } }
+
+  .card{
+    background: #ffffff;
+    border: 1px solid #e6e8ec;
+    border-radius: 14px;
+    padding: 12px 12px 11px;
+    box-shadow: 0 2px 8px rgba(15,23,42,.05);
+    display: flex;
+    flex-direction: column;
+    min-height: 148px;
+    transition: box-shadow .2s ease;
+  }
+  .card:hover{ box-shadow: 0 6px 18px rgba(15,23,42,.08); }
+
+  .card h3{
+    font-size: 12px;
+    font-weight: 700;
+    color: #0f172a;
+    line-height: 1.65;
+    min-height: 2.9em;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .card .hours{
+    font-size: 22px;
+    font-weight: 800;
+    color: #334155;
+    line-height: 1.2;
+    margin: 6px 0 4px;
+    direction: ltr;
+    text-align: right;
+  }
+  .card .hours small{
+    font-size: 10px;
+    font-weight: 500;
+    color: #94a3b8;
+    margin-right: 4px;
+  }
+
+  .card .meta{ margin-top: auto; }
+
+  .card .who{
+    font-size: 11px;
+    font-weight: 600;
+    color: #475569;
+    line-height: 1.7;
+  }
+  .card .who::before{
+    content: "پیمانکار: ";
+    color: #94a3b8;
+    font-weight: 400;
+  }
+
+  .card .when{
+    font-size: 10.5px;
+    color: #94a3b8;
+    font-weight: 400;
+    border-top: 1px solid #eef0f3;
+    padding-top: 4px;
+    margin-top: 4px;
+  }
+  .card .when::before{ content: "روز / تاریخ: "; }
+
+  /* ---------- کارت مجموع ---------- */
+  .card.total{
+    background: #f1f3f6;
+    border-color: #dfe3e8;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    box-shadow: none;
+  }
+  .card.total h3{ min-height: auto; font-size: 13px; color: #475569; }
+  .card.total .hours{ color: #0f172a; text-align: center; margin: 2px 0; }
+  .card.total .hours small{ color: #64748b; }
+  .card.total .meta{ display: none; }
+
+  /* ---------- نکات ---------- */
+  .note{
+    background: #ffffff;
+    border: 1px solid #e6e8ec;
+    border-radius: 14px;
+    padding: 12px 14px;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: #334155;
+    margin-bottom: 10px;
+    line-height: 2;
+    box-shadow: 0 2px 8px rgba(15,23,42,.04);
+  }
+  .note b{ color: #0f172a; font-weight: 700; }
+
+  .note.warn{
+    background: #fef2f2;
+    border-color: #fecaca;
+    color: #7f1d1d;
+  }
+  .note.warn b{ color: #991b1b; }
+
+  /* ---------- ناحیه پایین: دکمه چاپ + امضا ---------- */
+  .footer{
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid #e2e5ea;
+    text-align: center;
+  }
+
+  .print-btn{
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #0f172a;
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 9px 18px;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(15,23,42,.15);
+    transition: background .15s ease, transform .1s ease;
+    margin-bottom: 14px;
+  }
+  .print-btn:hover{ background: #1e293b; }
+  .print-btn:active{ transform: scale(.97); }
+  .print-btn svg{ width: 15px; height: 15px; }
+
+  .sign{
+    font-size: 13px;
+    font-weight: 700;
+    color: #475569;
+  }
+
+  /* ---------- تنظیمات چاپ ---------- */
+  @media print{
+    @page{ margin: 12mm 10mm; }
+
+    body{
+      background: #fff;
+      padding: 0;
+      font-size: 11pt;
+      color: #000;
+    }
+
+    .print-btn{ display: none; }
+
+    .wrap{ max-width: none; }
+
+    h1{
+      font-size: 15pt;
+      color: #000;
+      margin-bottom: 4mm;
+    }
+
+    .alert{
+      background: #fff;
+      border: 1px solid #999;
+      color: #000;
+      font-size: 10pt;
+      padding: 6px 8px;
+      margin-bottom: 4mm;
+      box-shadow: none;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .alert b{ color: #000; }
+
+    .cards{
+      grid-template-columns: repeat(3, 1fr);
+      gap: 3mm;
+      margin-bottom: 5mm;
+    }
+    @media (min-width: 900px){
+      .cards{ grid-template-columns: repeat(4, 1fr); }
+    }
+
+    .card{
+      background: #fff;
+      border: 1px solid #bbb;
+      border-radius: 6px;
+      box-shadow: none;
+      padding: 6px 7px;
+      min-height: auto;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .card:hover{ box-shadow: none; }
+    .card h3{ font-size: 9pt; color: #000; min-height: auto; }
+    .card .hours{ font-size: 14pt; color: #000; margin: 2px 0; }
+    .card .hours small{ color: #555; font-size: 8pt; }
+    .card .who{ font-size: 8pt; color: #000; }
+    .card .who::before{ color: #666; }
+    .card .when{ font-size: 8pt; color: #555; border-top-color: #ccc; }
+
+    .card.total{
+      background: #f0f0f0;
+      border-color: #999;
+    }
+    .card.total h3{ color: #000; }
+    .card.total .hours{ color: #000; }
+
+    .note{
+      background: #fff;
+      border: 1px solid #ccc;
+      box-shadow: none;
+      color: #000;
+      font-size: 10pt;
+      padding: 6px 8px;
+      margin-bottom: 3mm;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .note b{ color: #000; }
+    .note.warn{
+      background: #fff;
+      border-color: #999;
+      color: #000;
+    }
+    .note.warn b{ color: #000; }
+
+    .footer{
+      color: #000;
+      border-top: 1px solid #999;
+      margin-top: 5mm;
+      padding-top: 3mm;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .sign{ color: #000; }
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <h1>زمان‌بندی مصاحبه سامانه‌ها</h1>
+
+  <div class="alert">
+    مدت‌زمان اعلام‌شده در صورت تکمیل شدن فرم مربوط به پیمانکار که در قالب فایل
+    <b>اکسل</b> در گروه <b>بله</b> ارسال شده است مورد تأیید است؛
+    در غیر این صورت، زمان بیشتری برای آن نیاز خواهد بود.
+  </div>
+
+  <div class="cards">
+
+    <article class="card">
+      <h3>مای (پنجره واحد)</h3>
+      <div class="hours">3<small>ساعت</small></div>
+      <div class="meta">
+        <p class="who">ایرانیان</p>
+        <p class="when">—</p>
+      </div>
+    </article>
+
+    <article class="card">
+      <h3>SSO</h3>
+      <div class="hours">3<small>ساعت</small></div>
+      <div class="meta">
+        <p class="who">متین‌باز سامان</p>
+        <p class="when">—</p>
+      </div>
+    </article>
+
+    <article class="card">
+      <h3>سها (هسته)</h3>
+      <div class="hours">5<small>ساعت</small></div>
+      <div class="meta">
+        <p class="who">ناپاکو یا فناکو</p>
+        <p class="when">—</p>
+      </div>
+    </article>
+
+    <article class="card">
+      <h3>سها (زیرسیستم مالی)</h3>
+      <div class="hours">3<small>ساعت</small></div>
+      <div class="meta">
+        <p class="who">ناپاکو یا فناکو</p>
+        <p class="when">—</p>
+      </div>
+    </article>
+
+    <article class="card">
+      <h3>مهراد</h3>
+      <div class="hours">5<small>ساعت</small></div>
+      <div class="meta">
+        <p class="who">کیان‌پرداز</p>
+        <p class="when">—</p>
+      </div>
+    </article>
+
+    <article class="card">
+      <h3>مرکز نیکوکاری</h3>
+      <div class="hours">3<small>ساعت</small></div>
+      <div class="meta">
+        <p class="who">همان پیمانکار سها</p>
+        <p class="when">—</p>
+      </div>
+    </article>
+
+    <article class="card">
+      <h3>اکرام</h3>
+      <div class="hours">3<small>ساعت</small></div>
+      <div class="meta">
+        <p class="who">خاورمیانه یا داده‌تأمین</p>
+        <p class="when">—</p>
+      </div>
+    </article>
+
+    <article class="card">
+      <h3>مشارکت‌های مردمی (سما آنلاین، صدقه من، اپ عاملین)</h3>
+      <div class="hours">5<small>ساعت</small></div>
+      <div class="meta">
+        <p class="who">داده‌تأمین</p>
+        <p class="when">—</p>
+      </div>
+    </article>
+
+    <article class="card">
+      <h3>حیات</h3>
+      <div class="hours">3<small>ساعت</small></div>
+      <div class="meta">
+        <p class="who">ناپاکو</p>
+        <p class="when">—</p>
+      </div>
+    </article>
+
+    <article class="card">
+      <h3>پرتال</h3>
+      <div class="hours">2<small>ساعت</small></div>
+      <div class="meta">
+        <p class="who">اعلام نشده</p>
+        <p class="when">—</p>
+      </div>
+    </article>
+
+    <article class="card">
+      <h3>زیرساخت، شبکه و مرکز داده</h3>
+      <div class="hours">6<small>ساعت</small></div>
+      <div class="meta">
+        <p class="who">تیم داخلی امداد</p>
+        <p class="when">—</p>
+      </div>
+    </article>
+
+    <article class="card total">
+      <h3>مجموع</h3>
+      <div class="hours">41<small>ساعت</small></div>
+    </article>
+
+  </div>
+
+  <div class="note">
+    <b>کارفرمای محترم</b> بر اساس فایل اکسل تهیه‌شده از سوی پیمانکاران،
+    زمان جلسات را تنظیم می‌کنند. اولویت پیگیری از پیمانکاران نیز بر پایه
+    <b>میزان حیاتی بودن سامانه‌ها</b> تعیین می‌شود.
+  </div>
+
+  <div class="note">
+    تعیین <b>روز و تاریخ</b> جلسات بر عهده <b>کارفرمای محترم</b> است و
+    پیمانکار امکان درج تاریخ و ساعت را ندارد.
+  </div>
+
+  <div class="note">
+    در صورت وجود <b>وابستگی میان سامانه‌ها</b>، برگزاری <b>جلسات مشترک</b>
+    میان پیمانکاران مربوطه ضروری است.
+  </div>
+
+  <div class="note warn">
+    <b>عدم تکمیل فرم ارسالی</b>، ریسک انجام این پروژه را افزایش می‌دهد؛
+    از همراهی شما در تکمیل به‌موقع فرم سپاسگزاریم.
+  </div>
+
+  <div class="footer">
+    <button class="print-btn" onclick="window.print()" aria-label="چاپ صفحه">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="6 9 6 2 18 2 18 9"></polyline>
+        <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+        <rect x="6" y="14" width="12" height="8"></rect>
+      </svg>
+      چاپ
+    </button>
+    <p class="sign">با تشکر — عبدی</p>
+  </div>
+
+</div>
+
+</body>
+</html>
